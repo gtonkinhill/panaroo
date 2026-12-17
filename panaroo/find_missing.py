@@ -246,7 +246,14 @@ def search_gff(node_search_dict,
     contigs = {}
     max_seq_len = 0
     with StringIO(split[1]) as temp_fasta:
-        for record in SeqIO.parse(temp_fasta, 'fasta'):
+        try:
+            records = list(SeqIO.parse(temp_fasta, 'fasta'))
+        except ValueError:
+            # BioPython >=1.87 rejects comment lines before the first '>'
+            # in the 'fasta' format; read as in prokka.get_gene_sequences
+            temp_fasta.seek(0)
+            records = list(SeqIO.parse(temp_fasta, 'fasta-pearson'))
+        for record in records:
             contigs[record.id] = np.array(list(str(record.seq)))
             max_seq_len = max(max_seq_len, len(contigs[record.id]))
 
